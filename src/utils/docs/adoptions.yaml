@@ -1,0 +1,258 @@
+paths:
+  /api/adoptions:
+    get:
+      summary: Obtiene todas las adopciones
+      tags:
+        - Adoptions
+      description: Retorna una lista con todas las adopciones registradas en el sistema
+      responses:
+        200:
+          description: Lista de adopciones obtenida exitosamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "success"
+                  payload:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Adoption'
+        500:
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/adoptions/{aid}:
+    get:
+      summary: Obtiene una adopción por ID
+      tags:
+        - Adoptions
+      description: Retorna los datos de una adopción específica
+      parameters:
+        - in: path
+          name: aid
+          required: true
+          schema:
+            type: string
+          description: ID único de la adopción
+          example: "64a8b9c123456789abcdef01"
+      responses:
+        200:
+          description: Adopción encontrada exitosamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "success"
+                  payload:
+                    $ref: '#/components/schemas/Adoption'
+        404:
+          description: Adopción no encontrada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "error"
+                  error:
+                    type: string
+                    example: "Adopcion no encontrada"
+        500:
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/adoptions/{uid}/{pid}:
+    post:
+      summary: Crea una nueva adopción
+      tags:
+        - Adoptions
+      description: Registra una adopción de una mascota específica por parte de un usuario
+      parameters:
+        - in: path
+          name: uid
+          required: true
+          schema:
+            type: string
+          description: ID único del usuario adoptante
+          example: "64a8b9c123456789abcdef02"
+        - in: path
+          name: pid
+          required: true
+          schema:
+            type: string
+          description: ID único de la mascota a adoptar
+          example: "64a8b9c123456789abcdef03"
+      responses:
+        200:
+          description: Adopción creada exitosamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "success"
+                  message:
+                    type: string
+                    example: "Mascota adoptada"
+        400:
+          description: La mascota ya fue adoptada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "error"
+                  error:
+                    type: string
+                    example: "La mascota ya fue adoptada"
+        404:
+          description: Usuario o mascota no encontrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "error"
+                  error:
+                    type: string
+                    oneOf:
+                      - example: "Usuario no encontrado"
+                      - example: "Mascota no encontrada"
+        500:
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    Adoption:
+      type: object
+      properties:
+        _id:
+          type: string
+          description: ID único de la adopción
+          example: "64a8b9c123456789abcdef01"
+        owner:
+          type: string
+          description: ID del usuario que adoptó la mascota
+          example: "64a8b9c123456789abcdef02"
+        pet:
+          type: string
+          description: ID de la mascota adoptada
+          example: "64a8b9c123456789abcdef03"
+        createdAt:
+          type: string
+          format: date-time
+          description: Fecha de creación del registro de adopción
+          example: "2023-07-15T10:30:00.000Z"
+        updatedAt:
+          type: string
+          format: date-time
+          description: Fecha de última actualización
+          example: "2023-07-15T10:30:00.000Z"
+        __v:
+          type: number
+          description: Versión del documento
+          example: 0
+
+    AdoptionWithDetails:
+      type: object
+      properties:
+        _id:
+          type: string
+          description: ID único de la adopción
+          example: "64a8b9c123456789abcdef01"
+        owner:
+          $ref: '#/components/schemas/UserBasic'
+        pet:
+          $ref: '#/components/schemas/PetBasic'
+        createdAt:
+          type: string
+          format: date-time
+          description: Fecha de creación del registro de adopción
+          example: "2023-07-15T10:30:00.000Z"
+        updatedAt:
+          type: string
+          format: date-time
+          description: Fecha de última actualización
+          example: "2023-07-15T10:30:00.000Z"
+        __v:
+          type: number
+          description: Versión del documento
+          example: 0
+
+    UserBasic:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: "64a8b9c123456789abcdef02"
+        first_name:
+          type: string
+          example: "Juan"
+        last_name:
+          type: string
+          example: "Pérez"
+        email:
+          type: string
+          format: email
+          example: "juan.perez@email.com"
+        role:
+          type: string
+          enum: ["user", "admin"]
+          example: "user"
+
+    PetBasic:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: "64a8b9c123456789abcdef03"
+        name:
+          type: string
+          example: "Firulais"
+        specie:
+          type: string
+          example: "Dog"
+        birthDate:
+          type: string
+          format: date-time
+          example: "2020-05-15T00:00:00.000Z"
+        adopted:
+          type: boolean
+          example: true
+        image:
+          type: string
+          example: "/public/img/pet_image.jpg"
+
+    Error:
+      type: object
+      properties:
+        status:
+          type: string
+          example: "error"
+        error:
+          type: string
+          description: Descripción del error
+          example: "Error al intentar obtener las adopciones"

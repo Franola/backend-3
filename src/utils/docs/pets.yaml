@@ -1,0 +1,376 @@
+paths:
+  /api/pets:
+    get:
+      summary: Obtiene todas las mascotas
+      tags:
+        - Pets
+      description: Retorna una lista con todas las mascotas registradas en el sistema
+      responses:
+        200:
+          description: Lista de mascotas obtenida exitosamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "success"
+                  payload:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Pet'
+        500:
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    
+    post:
+      summary: Crea una nueva mascota
+      tags:
+        - Pets
+      description: Registra una nueva mascota en el sistema
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PetInput'
+      responses:
+        200:
+          description: Mascota creada exitosamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "success"
+                  payload:
+                    $ref: '#/components/schemas/Pet'
+        400:
+          description: Faltan campos obligatorios
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "error"
+                  error:
+                    type: string
+                    example: "Faltan campos obligatorios"
+        500:
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/pets/{pid}:
+    get:
+      summary: Obtiene una mascota por ID
+      tags:
+        - Pets
+      description: Retorna los datos de una mascota específica
+      parameters:
+        - in: path
+          name: pid
+          required: true
+          schema:
+            type: string
+          description: ID único de la mascota
+      responses:
+        200:
+          description: Mascota encontrada exitosamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "success"
+                  payload:
+                    $ref: '#/components/schemas/Pet'
+        404:
+          description: Mascota no encontrada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "error"
+                  error:
+                    type: string
+                    example: "Mascota no encontrada"
+        500:
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    
+    put:
+      summary: Actualiza una mascota existente
+      tags:
+        - Pets
+      description: Modifica los datos de una mascota específica
+      parameters:
+        - in: path
+          name: pid
+          required: true
+          schema:
+            type: string
+          description: ID único de la mascota a actualizar
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PetInput'
+      responses:
+        200:
+          description: Mascota actualizada exitosamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "success"
+                  payload:
+                    $ref: '#/components/schemas/Pet'
+        404:
+          description: Mascota no encontrada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "error"
+                  error:
+                    type: string
+                    example: "Mascota no encontrada"
+        500:
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    
+    delete:
+      summary: Elimina una mascota
+      tags:
+        - Pets
+      description: Elimina permanentemente una mascota del sistema
+      parameters:
+        - in: path
+          name: pid
+          required: true
+          schema:
+            type: string
+          description: ID único de la mascota a eliminar
+      responses:
+        200:
+          description: Mascota eliminada exitosamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "success"
+                  message:
+                    type: string
+                    example: "Mascota eliminada"
+        404:
+          description: Mascota no encontrada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "error"
+                  error:
+                    type: string
+                    example: "Mascota no encontrada"
+        500:
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/pets/withimage:
+    post:
+      summary: Crea una mascota con imagen
+      tags:
+        - Pets
+      description: Registra una nueva mascota con una imagen asociada
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: Nombre de la mascota
+                  example: "Firulais"
+                specie:
+                  type: string
+                  description: Especie de la mascota
+                  example: "Dog"
+                birthDate:
+                  type: string
+                  format: date
+                  description: Fecha de nacimiento
+                  example: "2020-05-15"
+                image:
+                  type: string
+                  format: binary
+                  description: Archivo de imagen de la mascota
+              required:
+                - name
+                - specie
+                - birthDate
+                - image
+      responses:
+        200:
+          description: Mascota con imagen creada exitosamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "success"
+                  payload:
+                    $ref: '#/components/schemas/Pet'
+        400:
+          description: Faltan campos obligatorios
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "error"
+                  error:
+                    type: string
+                    example: "Faltan campos obligatorios"
+        500:
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    Pet:
+      type: object
+      properties:
+        _id:
+          type: string
+          description: ID único de la mascota
+          example: "64a8b9c123456789abcdef01"
+        name:
+          type: string
+          description: Nombre de la mascota
+          example: "Firulais"
+        specie:
+          type: string
+          description: Especie de la mascota
+          example: "Dog"
+        birthDate:
+          type: string
+          format: date-time
+          description: Fecha de nacimiento de la mascota
+          example: "2020-05-15T00:00:00.000Z"
+        adopted:
+          type: boolean
+          description: Estado de adopción
+          example: false
+        owner:
+          type: string
+          description: ID del propietario (si está adoptado)
+          example: "64a8b9c123456789abcdef02"
+        image:
+          type: string
+          description: Ruta de la imagen de la mascota
+          example: "/public/img/pet_image.jpg"
+        createdAt:
+          type: string
+          format: date-time
+          description: Fecha de creación del registro
+          example: "2023-07-15T10:30:00.000Z"
+        updatedAt:
+          type: string
+          format: date-time
+          description: Fecha de última actualización
+          example: "2023-07-15T10:30:00.000Z"
+        __v:
+          type: number
+          description: Versión del documento
+          example: 0
+    
+    PetInput:
+      type: object
+      required:
+        - name
+        - specie
+        - birthDate
+      properties:
+        name:
+          type: string
+          description: Nombre de la mascota
+          example: "Luna"
+        specie:
+          type: string
+          description: Especie de la mascota
+          example: "Cat"
+        birthDate:
+          type: string
+          format: date
+          description: Fecha de nacimiento
+          example: "2019-08-22"
+        adopted:
+          type: boolean
+          description: Estado de adopción (opcional, por defecto false)
+          example: false
+        owner:
+          type: string
+          description: ID del propietario (opcional)
+          example: "64a8b9c123456789abcdef02"
+        image:
+          type: string
+          description: URL o ruta de la imagen (opcional)
+          example: "https://example.com/images/pet.jpg"
+    
+    Error:
+      type: object
+      properties:
+        status:
+          type: string
+          example: "error"
+        error:
+          type: string
+          description: Descripción del error
+          example: "Error al intentar obtener las mascotas"
