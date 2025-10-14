@@ -62,6 +62,15 @@ Antes de comenzar, asegúrate de tener instalado:
 
 ### Instalación con Docker
 
+#### Opción 1: Usar imagen desde Docker Hub (Recomendado)
+
+```bash
+# Descargar y ejecutar directamente
+docker run -p 8080:8080 -e MONGO_URI="tu_uri_mongodb" franc2/adoptme-backend-3:latest
+```
+
+#### Opción 2: Construir imagen localmente
+
 1. **Construye la imagen Docker**
    ```bash
    docker build -t adoptme-api .
@@ -179,7 +188,37 @@ El proyecto sigue una arquitectura por capas:
 
 ## 🐳 Docker
 
-### [Repositorio en Docker Hub](https://hub.docker.com/repository/docker/franc2/adoptme-backend-3/general)
+### 📦 Imagen disponible en Docker Hub
+
+**🔗 [Repositorio en Docker Hub](https://hub.docker.com/repository/docker/franc2/adoptme-backend-3/general)**
+
+### 🚀 Uso rápido con Docker Hub
+
+```bash
+# Descargar y ejecutar la imagen directamente desde Docker Hub
+docker run -p 8080:8080 -e MONGO_URI="tu_uri_mongodb" franc2/adoptme-backend-3:latest
+```
+
+### 🛠️ Construcción local
+
+```bash
+# Construir la imagen localmente
+docker build -t adoptme-api .
+
+# Ejecutar el contenedor con variables de entorno
+docker run -p 8080:8080 --env-file .env adoptme-api
+
+# Ejecutar en modo interactivo para debugging
+docker run -it -p 8080:8080 --env-file .env adoptme-api bash
+```
+
+### 🌐 Acceso a la aplicación
+
+Una vez que el contenedor esté ejecutándose:
+
+- **API Base**: http://localhost:8080
+- **Documentación Swagger**: http://localhost:8080/api-docs
+- **Health Check**: http://localhost:8080 (debería retornar el mensaje de API funcionando)
 
 ## 📊 Base de Datos
 
